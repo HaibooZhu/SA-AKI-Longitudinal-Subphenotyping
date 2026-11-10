@@ -1,0 +1,30 @@
+{
+  "cohort": "eicu",
+  "scenario": "r1_original_uo_na",
+  "features": [
+    "creatinine",
+    "bun",
+    "urineoutput",
+    "crea_divide_basecrea"
+  ],
+  "path": "<SAKI_EICU_UO_DIR>/cluster/inputs/eicu__r1_original_uo_na.csv",
+  "sha256": "f7cde992359e8d5b9bf5c2cfd96b87e268662cd009d6c79ba66bd4c6ac74dcd7",
+  "rows": 29246,
+  "admissions": 1417,
+  "observed_counts": {
+    "creatinine": 29246,
+    "bun": 29246,
+    "urineoutput": 14846,
+    "crea_divide_basecrea": 29246
+  },
+  "note": "R1 original eICU input; only zero-filled urine output (all UO zeros) set to NA. Everything else as r1_original.",
+  "fixed_R1_membership_and_onset": true,
+  "new_cohort_validated": false,
+  "K": 3,
+  "run_tag": "O01",
+  "postprocess_semaphore": false,
+  "score_cpp": "<repository>/03_clustering/multiple_chain_refits/1c62387716b3_gaussian_marginal_score.cpp",
+  "score_cpp_sha256": "1c62387716b32a07628f0a7896ba45873bb12d65af227056bfd2f1f575ca0720",
+  "score_adapter": "<repository>/03_clustering/multiple_chain_refits/19795ed85889_gaussian_score_adapter.R",
+  "score_adapter_sha256": "19795ed85889110bcd4bc98f818454205a1c1a8e262f46e145f6466eec7c8f98"
+}

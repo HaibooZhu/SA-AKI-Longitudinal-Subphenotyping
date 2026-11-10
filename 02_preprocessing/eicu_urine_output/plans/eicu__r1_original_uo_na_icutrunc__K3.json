@@ -1,0 +1,30 @@
+{
+  "cohort": "eicu",
+  "scenario": "r1_original_uo_na_icutrunc",
+  "features": [
+    "creatinine",
+    "bun",
+    "urineoutput",
+    "crea_divide_basecrea"
+  ],
+  "path": "<SAKI_EICU_UO_DIR>/cluster/inputs/eicu__r1_original_uo_na_icutrunc.csv",
+  "sha256": "de45a932758d64e5fa3b89f07d06337becf39fea2efb11b037e6ade67274517a",
+  "rows": 20075,
+  "admissions": 1417,
+  "observed_counts": {
+    "creatinine": 20075,
+    "bun": 20075,
+    "urineoutput": 12060,
+    "crea_divide_basecrea": 20075
+  },
+  "note": "O-trunc: O input with windows starting at/after ICU exit removed (10/18 trace definition).",
+  "fixed_R1_membership_and_onset": true,
+  "new_cohort_validated": false,
+  "K": 3,
+  "run_tag": "O01",
+  "postprocess_semaphore": false,
+  "score_cpp": "<repository>/03_clustering/multiple_chain_refits/1c62387716b3_gaussian_marginal_score.cpp",
+  "score_cpp_sha256": "1c62387716b32a07628f0a7896ba45873bb12d65af227056bfd2f1f575ca0720",
+  "score_adapter": "<repository>/03_clustering/multiple_chain_refits/19795ed85889_gaussian_score_adapter.R",
+  "score_adapter_sha256": "19795ed85889110bcd4bc98f818454205a1c1a8e262f46e145f6466eec7c8f98"
+}

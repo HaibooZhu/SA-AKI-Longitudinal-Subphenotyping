@@ -1,7 +1,7 @@
 [project]
 name = "sa-aki-pipeline"
 version = "0.2.0"
-description = "Reproducible code for SA-AKI longitudinal subphenotyping and revision analyses"
+description = "Analysis code for longitudinal subphenotyping of sepsis-associated acute kidney injury"
 authors = [
   { name = "SA-AKI Research Team" }
 ]

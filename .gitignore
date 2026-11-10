@@ -28,6 +28,7 @@ renv/staging/
 Makevars.local
 credentials*
 secrets*
+config/paths.env
 
 # Restricted or derived data
 /data/
@@ -48,7 +49,6 @@ secrets*
 *.pkl
 *.pickle
 *.joblib
-!revision_analysis/07_tables_figures/figure_visual_review.csv
 
 # Generated analyses and model artifacts
 outputs/
@@ -80,7 +80,3 @@ Thumbs.db
 .idea/
 .vscode/
 *~
-
-# Identifier-free evidence is published only through the revision whitelist.
-!aggregate_results/
-!aggregate_results/**
