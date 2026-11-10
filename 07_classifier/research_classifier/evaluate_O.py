@@ -5,7 +5,7 @@ calcium_ feature set to missing (R1 adopted rule, adopt_aumc_calcium_missing.py 
 Internal predictions are the refit's saved predictions. Window AUC CIs use the R1 routine
 (analyze_windows.analyze: 1000 class-stratified draws, seed 20260922). The 24 h model additionally gets
 class-specific sensitivity, specificity, PPV, NPV, F1, calibration intercept/slope (one-vs-rest logistic
-recalibration on logit p, IRLS, as R1) with 95% percentile CIs from 2,000 patient-level bootstrap samples
+recalibration on logit p, IRLS, as R1) with 95% percentile CIs from 2,000 bootstrap resamples of the test set
 within each test set (seed 20261110). Predicted class = argmax of the three probabilities (R1 rule).
 Writes patient-level files only inside the private eval root; aggregate CSV/JSON to <eval>/aggregate.
 """

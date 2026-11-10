@@ -1,6 +1,6 @@
 """R2 supplementary classifier items for the O retrain, in the R1 formal-supplement layout.
 
-Table S7 (A pairwise, B class-level with 2,000-draw patient bootstrap CIs), Table S20 (A AUC (95% CI), B paired
+Table S7 (A pairwise, B class-level with 2,000-draw bootstrap CIs), Table S20 (A AUC (95% CI), B paired
 difference vs 24 h; R1 1,000 class-stratified bootstrap), Figure S7 (window discrimination; R1 plot_windows.py
 code) and Figure S8 (SHAP; R1 plot_shap.py code, label map extended for features new to the top 15).
 Inputs: released aggregates in aggregate_O/ only."""

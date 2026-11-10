@@ -135,7 +135,7 @@ The steps follow the order of the Methods. Each script states its inputs and out
 **Research classifier**
 
 - Model fitting: seed 20260921 (AutoGluon `random_state`).
-- Confidence intervals for the 24-hour model (Table S7): 2,000 patient-level bootstrap resamples within each test set, seed 20261110.
+- Confidence intervals for the 24-hour model (Table S7): 2,000 bootstrap resamples within each test set, seed 20261110.
 - Observation-window confidence intervals and paired differences (Table S20, Figure S7): 1,000 class-stratified bootstrap resamples, seed 20260922.
 
 ## Tests
