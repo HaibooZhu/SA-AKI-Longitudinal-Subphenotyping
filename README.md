@@ -31,11 +31,11 @@ The repository contains no patient-level data, derived patient-level tables, sub
     tables_and_figures/            Table 1, Figure 2 and 3 aggregates, Tables S11-S16
     early_events/                  early-event populations and renal-recovery summaries
 05_outcomes/
-    icu_death/                     ICU mortality models and survival curves (Table S10, Figures 3 and 4)
+    icu_death/                     ICU mortality models and survival curves (Table S10, Figures 3 and S7)
 06_diuretic_exploratory/
     survival_by_diuretic_use/      ICU survival by diuretic use (Figure S6)
 07_classifier/
-    research_classifier/           first-24-hour classifier, observation windows and SHAP (Figure 5, Tables S7 and S20, Figures S7-S8)
+    research_classifier/           first-24-hour classifier, calibration, observation windows and SHAP (Figure 4, Tables S7 and S20, Figures S8–S10)
 08_literature_search/
     pubmed/                        reproducible PubMed searches
 config/paths.example.env           template for local paths
@@ -44,13 +44,15 @@ tests/                             data-free unit tests
 
 ## Environment
 
+See [software versions by analysis step](docs/software_versions.md) for the versions listed in the Supplementary Methods.
+
 | Purpose | Software |
 | --- | --- |
 | Data-preparation notebooks | Python 3.9 (Jupyter) |
 | Preprocessing, descriptive, outcome and summary scripts | Python 3.10 or later with the packages in [`requirements.txt`](requirements.txt) |
-| Longitudinal clustering | R 4.4.3 with `mixAK` 5.8, `coda` 0.19-4.1, `posterior` 1.7.0, `Rcpp` 1.1.2, `jsonlite` 2.0.0, `digest` 0.6.39 |
+| Multiple-chain refits and eICU urine-output refit | R 4.4.3 with `mixAK` 5.8, `coda` 0.19-4.1, `posterior` 1.7.0, `Rcpp` 1.1.2, `jsonlite` 2.0.0, `digest` 0.6.39 |
 | Kaplan–Meier curves and log-rank tests | R 4.3.3 with `survival` 3.8-3 |
-| Research classifier | Python 3.12.14 with AutoGluon (tabular) 1.6.3, XGBoost 3.3.0, scikit-learn 1.9.1, pandas 2.3.3, NumPy 2.5.3 |
+| Research classifier | Python 3.12.14 with AutoGluon Tabular 1.6.3, XGBoost 3.3.0, scikit-learn 1.9.1, pandas 2.3.3, NumPy 2.5.3, SciPy 1.18.1 |
 
 ```bash
 python -m pip install -r requirements.txt
@@ -83,12 +85,14 @@ The steps follow the order of the Methods. Each script states its inputs and out
 4. **Characterization** (`04_characterization/`)
    - `tables_and_figures/`: `table1_core.py` and `table1_comparisons.py` (Table 1 and Table S11 for MIMIC-IV and AUMC); `table1_eicu.py`, `course_eicu.py` and `fig2_eicu.py` (eICU-CRD columns, Figure 2 and Figure 3 aggregates, Table S14), followed by `release.py` (small-cell suppression); `regenerate_supplementary_tables.py` and `regenerate_supplementary_tables_20260922_aumc_ca_inr.py` (Tables S12 and S13).
    - `early_events/`: `c3_a_restricted_ids.py` (patients without death within 48 hours, ICU discharge alive within 24 hours or RRT), `c3_recovery.py` and `c3_release_recovery.py` (renal recovery after excluding early ICU discharge); `c3_common.py` holds shared loaders.
-5. **Outcomes** (`05_outcomes/icu_death/`): `c4_icu_death.py` fits the adjusted logistic models for ICU death (functions in `adjusted_outcomes.py`; HC3 standard errors) and prepares Kaplan–Meier inputs, which `c4_survfit.R` analyses.
-6. **Exploratory diuretic analyses** (`06_diuretic_exploratory/`): `draw_figS6.py` draws ICU survival by diuretic use from the aggregate survival curves of step 5.
-7. **Research classifier** (`07_classifier/research_classifier/`): `launch_refit.sh` fits the classifier for cumulative windows of 6–36 hours with `refit_window_O.py` (using `prepare.py`, `train.py` and `run_windows.py`); `launch_eval.sh` runs `evaluate_O.py` (with `analyze_windows.py`) and `verify_sparse_shap_24h.py`. Copy the aggregate evaluation and SHAP outputs to `$SAKI_CLASSIFIER_RELEASE_DIR/aggregate_O/`, then run `make_supp_S7_S20_O.py` and `draw_figure5_O.py`.
+5. **Outcomes** (`05_outcomes/icu_death/`): `c4_icu_death.py` fits the adjusted logistic models for ICU death (functions in `adjusted_outcomes.py`; HC3 standard errors) and prepares Kaplan–Meier inputs, which `c4_survfit.R` analyses. `compose_fig3_fig4.py` assembles the artwork used for Figure 3 and Figure S7 from aggregate curves, risk counts and the original TIFFs. It also reads `fig3A_states_eicu_O_unsuppressed.csv` and `course_eicu_O.json` from the authorized eICU aggregate input directory. Configure the four compositor paths in `config/paths.example.env`.
+6. **Exploratory diuretic analyses** (`06_diuretic_exploratory/`): `draw_figS6.py` draws ICU survival by diuretic use (Figure S6) from the aggregate survival curves of step 5. The matched response-group figure is Figure S7.
+7. **Research classifier** (`07_classifier/research_classifier/`): `launch_refit.sh` fits the classifier for cumulative windows of 6–36 hours with `refit_window_O.py` (using `prepare.py`, `train.py` and `run_windows.py`); `launch_eval.sh` runs `evaluate_O.py` (with `analyze_windows.py`) and `verify_sparse_shap_24h.py`. Copy the aggregate evaluation and SHAP outputs to `$SAKI_CLASSIFIER_RELEASE_DIR/aggregate_O/`, then run `make_supp_S7_S20_O.py` (Tables S7 and S20, Figures S9 and S10) and `draw_figure5_O.py` (Figure 4). Generate Figure S8 as described under [Calibration and assignment boundary checks](#calibration-and-assignment-boundary-checks).
 8. **Literature search** (`08_literature_search/pubmed/search_pubmed.py`).
 
 ## Tables and figures
+
+Figure numbers follow the R3 manuscript. Script and output filenames retain their existing names.
 
 | Item | Scripts |
 | --- | --- |
@@ -97,14 +101,16 @@ The steps follow the order of the Methods. Each script states its inputs and out
 | Table 1, ICU mortality | `05_outcomes/icu_death/c4_icu_death.py` |
 | Figure 2, aggregates | `04_characterization/tables_and_figures/fig2_eicu.py` |
 | Figure 3A–B, eICU-CRD | `04_characterization/tables_and_figures/course_eicu.py` |
-| Figure 3C, ICU survival | `05_outcomes/icu_death/c4_icu_death.py`, `c4_survfit.R` |
-| Figure 4, ICU survival | `05_outcomes/icu_death/c4_icu_death.py`, `c4_survfit.R` |
-| Figure 5 | `07_classifier/research_classifier/launch_refit.sh`, `launch_eval.sh`, `draw_figure5_O.py` |
+| Figures 3C and S7, ICU survival | `05_outcomes/icu_death/c4_icu_death.py`, `c4_survfit.R` |
+| Figures 3 and S7, assembled artwork | `05_outcomes/icu_death/compose_fig3_fig4.py` |
+| Figure 4, classifier ROC curves | `07_classifier/research_classifier/launch_refit.sh`, `launch_eval.sh`, `draw_figure5_O.py` |
 | Table S2A, Figure S3 | `03_clustering/number_of_clusters/select_number_of_clusters.py`, `extract_archived_eicu_k_diagnostics.R` |
 | Table S2B, eICU-CRD | `03_clustering/number_of_clusters/uncertain_hpd.R` |
+| Table S2B boundary breakdown, verified eICU-CRD inputs | `03_clustering/number_of_clusters/boundary_uncertainty.R` |
 | Table S2C | `03_clustering/multiple_chain_refits/` |
 | Figure S6 | `05_outcomes/icu_death/c4_icu_death.py`, `c4_survfit.R`; `06_diuretic_exploratory/survival_by_diuretic_use/draw_figS6.py` |
-| Table S7, Table S20, Figures S7–S8 | `07_classifier/research_classifier/` (`launch_refit.sh`, `launch_eval.sh`, `make_supp_S7_S20_O.py`) |
+| Table S7, Table S20, Figure S9 (observation windows) and Figure S10 (SHAP) | `07_classifier/research_classifier/` (`launch_refit.sh`, `launch_eval.sh`, `make_supp_S7_S20_O.py`) |
+| Figure S8, 24-hour calibration | `07_classifier/research_classifier/calibration_24h.py`, `draw_calibration.py` |
 | Table S8A–C | `02_preprocessing/eicu_urine_output/build_eicu_uo_scenarios.py`; `03_clustering/sensitivity_scenarios/launch_w21.sh`, `run_mixak_converged_refit.R`, `audit_recovered_w21_20260908.py` |
 | Table S8D | `02_preprocessing/eicu_urine_output/O_setup.py`, `O_trunc_setup.py`; `03_clustering/multiple_chain_refits/o_quick.sh`, `ot_launch.sh`; `03_clustering/sensitivity_scenarios/extra_run_metrics.R`, `extra_agreement.py` |
 | Table S9A | `02_preprocessing/processing_scenarios/build_cross_cohort_scenarios.py`; `03_clustering/sensitivity_scenarios/launch_w21.sh`, `run_mixak_converged_refit.R`, `audit_recovered_w21_20260908.py` |
@@ -116,6 +122,11 @@ The steps follow the order of the Methods. Each script states its inputs and out
 | Table S15, eICU-CRD | `04_characterization/tables_and_figures/course_eicu.py` |
 | Table S16 | `04_characterization/tables_and_figures/course_eicu.py` (eICU-CRD); `04_characterization/early_events/c3_recovery.py`, `c3_release_recovery.py` |
 | Supplementary Data 1 | `01_cohort_and_data_preparation/variable_list/build_variable_list_20260923_087.py` |
+
+## Calibration and assignment boundary checks
+
+- On the authorized data host, run `calibration_24h.py --predictions <terminal-eval-window-24h-directory> --table-s7 '<JSON>' --bins`. The reference JSON is keyed by `internal` and `external`, then by `RR`, `DR` and `PW`. Each class contains the published class count `n` and `beta` as the pair `[intercept, slope]`. A mismatch with Table S7 stops bin generation. The evaluation directory contains the calcium-as-missing external predictions used for Table S7. Copy only the protected aggregate JSON emitted on standard output. Pass it to `draw_calibration.py <aggregate.json> <figure-directory>` to produce Figure S8.
+- On the authorized data host, run `Rscript 03_clustering/number_of_clusters/boundary_uncertainty.R <membership_draws.rds> <submitted-labels.csv> eICU 1417 188` with the reconstructed urine-output primary fit. The script checks the submitted assignment map and reproduces the S2B threshold and count before emitting protected aggregates. The saved posterior probability file and label file are restricted inputs.
 
 ## Seeds and MCMC settings
 
@@ -136,7 +147,7 @@ The steps follow the order of the Methods. Each script states its inputs and out
 
 - Model fitting: seed 20260921 (AutoGluon `random_state`).
 - Confidence intervals for the 24-hour model (Table S7): 2,000 bootstrap resamples within each test set, seed 20261110.
-- Observation-window confidence intervals and paired differences (Table S20, Figure S7): 1,000 class-stratified bootstrap resamples, seed 20260922.
+- Observation-window confidence intervals and paired differences (Table S20, Figure S9): 1,000 class-stratified bootstrap resamples, seed 20260922.
 
 ## Tests
 

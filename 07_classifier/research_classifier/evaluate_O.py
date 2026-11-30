@@ -5,8 +5,8 @@ calcium_ feature set to missing (R1 adopted rule, adopt_aumc_calcium_missing.py 
 Internal predictions are the refit's saved predictions. Window AUC CIs use the R1 routine
 (analyze_windows.analyze: 1000 class-stratified draws, seed 20260922). The 24 h model additionally gets
 class-specific sensitivity, specificity, PPV, NPV, F1, calibration intercept/slope (one-vs-rest logistic
-recalibration on logit p, IRLS, as R1) with 95% percentile CIs from 2,000 bootstrap resamples of the test set
-within each test set (seed 20261110). Predicted class = argmax of the three probabilities (R1 rule).
+recalibration on logit p, IRLS, as R1) with 95% percentile CIs from 2,000 resamples
+of admission rows within each test set (seed 20261110). Predicted class = argmax of the three probabilities.
 Writes patient-level files only inside the private eval root; aggregate CSV/JSON to <eval>/aggregate.
 """
 import os
@@ -147,7 +147,7 @@ def main(a):
     pd.DataFrame(roc).to_csv(agg / 'roc_grid_24h.csv', index=False)
     pd.DataFrame(counts).to_csv(agg / 'test_class_counts_24h.csv', index=False)
     (agg / 'eval_info.json').write_text(json.dumps({'fit_root': str(a.fit_root), 'hours': a.hours, 'draws_24h': a.draws,
-        'bootstrap_24h': 'patient-level resampling within each test set, seed 20261110, percentile 95% CI',
+        'bootstrap_24h': 'admission-row resampling within each test set, seed 20261110, percentile 95% CI',
         'window_cis': 'R1 analyze_windows.analyze (1000 class-stratified draws, seed 20260922)',
         'predicted_class_rule': 'argmax of p_DR, p_RR, p_PW (R1 train.metrics line 41; evaluate_24h.py line 39)',
         'external_rule': 'AUMC calcium_ features set to missing (R1 adopted 2026-09-23)',
